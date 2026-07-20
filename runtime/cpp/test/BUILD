@@ -14,9 +14,14 @@
 
 # Emboss public definitions.
 
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load(
     ":build_defs.bzl",
     "emboss_cc_util_test",
+)
+
+package(
+    default_applicable_licenses = ["//:license"],
 )
 
 emboss_cc_util_test(
@@ -161,6 +166,7 @@ cc_test(
         "-DEMBOSS_FORCE_ALL_CHECKS",
         "-Wsign-compare",
     ],
+    features = ["-layering_check"],
     deps = [
         "//runtime/cpp:cpp_utils",
         "@com_google_absl//absl/strings",
