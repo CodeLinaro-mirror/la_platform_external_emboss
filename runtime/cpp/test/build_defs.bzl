@@ -17,17 +17,14 @@
 
 """Macro to run tests both with and without optimizations."""
 
-load("@rules_cc//cc:cc_test.bzl", "cc_test")
-
 def emboss_cc_util_test(name, copts = [], **kwargs):
     """Constructs two cc_test targets, with and without optimizations."""
-    cc_test(
+    native.cc_test(
         name = name,
         copts = copts + ["-Wsign-compare"],
-        features = ["-layering_check"],
         **kwargs
     )
-    cc_test(
+    native.cc_test(
         name = name + "_no_opts",
         copts = copts + [
             # This is generally a dangerous flag for an individual target, but
@@ -35,6 +32,5 @@ def emboss_cc_util_test(name, copts = [], **kwargs):
             # #include any Emboss headers.
             "-DEMBOSS_NO_OPTIMIZATIONS",
         ],
-        features = ["-layering_check"],
         **kwargs
     )

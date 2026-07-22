@@ -18,7 +18,6 @@ load("@rules_python//python:py_library.bzl", "py_library")
 load("@rules_python//python:py_test.bzl", "py_test")
 
 package(
-    default_applicable_licenses = ["//:license"],
     default_visibility = ["//compiler:__subpackages__"],
 )
 
@@ -32,6 +31,7 @@ py_library(
 py_test(
     name = "code_template_test",
     srcs = ["code_template_test.py"],
+    python_version = "PY3",
     deps = [
         ":code_template",
     ],

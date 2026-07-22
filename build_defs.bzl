@@ -24,21 +24,10 @@ There is also a convenience macro, `emboss_cc_library()`, which creates an
 `emboss_library` and a `cc_emboss_library` based on it.
 """
 
-load("@rules_cc//cc:find_cc_toolchain.bzl", "find_cc_toolchain", "use_cc_toolchain")
-load("@rules_cc//cc/common:cc_common.bzl", "cc_common")
-load("@rules_cc//cc/common:cc_info.bzl", "CcInfo")
+load("@bazel_tools//tools/cpp:toolchain_utils.bzl", "find_cpp_toolchain")
 
 def emboss_cc_library(name, srcs, deps = [], import_dirs = [], enable_enum_traits = True, **kwargs):
-    """Constructs a C++ library from an .emb file.
-
-    Args:
-      name: The name of the target.
-      srcs: A list containing exactly one .emb source file.
-      deps: A list of emboss_library dependencies.
-      import_dirs: A list of directories to add to the import path.
-      enable_enum_traits: Whether to generate enum traits.
-      **kwargs: Additional arguments to pass to underlying rules.
-    """
+    """Constructs a C++ library from an .emb file."""
     if len(srcs) != 1:
         fail(
             "Must specify exactly one Emboss source file for emboss_cc_library.",
@@ -114,7 +103,6 @@ def _emboss_library_impl(ctx):
         outputs = [out],
         arguments = [src.path, "--output-file=" + out.path] + imports + imports_arg,
         executable = ctx.executable._emboss_compiler,
-        mnemonic = "Emboss",
     )
     transitive_sources = depset(
         direct = [src],
@@ -149,6 +137,7 @@ emboss_library = rule(
         "import_dirs": attr.label_list(
             allow_files = True,
         ),
+        "licenses": attr.license() if hasattr(attr, "license") else attr.string_list(),
         "_emboss_compiler": attr.label(
             executable = True,
             cfg = "exec",
@@ -171,7 +160,7 @@ EmbossCcHeaderInfo = provider(
 )
 
 def _cc_emboss_aspect_impl(target, ctx):
-    cc_toolchain = find_cc_toolchain(ctx, mandatory = True)
+    cc_toolchain = find_cpp_toolchain(ctx, mandatory = True)
     emboss_cc_compiler = ctx.executable._emboss_cc_compiler
     emboss_info = target[EmbossInfo]
     feature_configuration = cc_common.configure_features(
@@ -181,41 +170,36 @@ def _cc_emboss_aspect_impl(target, ctx):
         unsupported_features = list(ctx.disabled_features),
     )
     src = target[EmbossInfo].direct_source
-    headers = [ctx.actions.declare_file(src.basename + ".h", sibling = src)]
+    headers = [ ctx.actions.declare_file( src.basename + ".h", sibling = src) ]
     args = ctx.actions.args()
     args.add("--input-file")
     args.add_all(emboss_info.direct_ir)
     args.add("--output-file")
     args.add_all(headers)
     if not ctx.attr.enable_enum_traits:
-        args.add("--no-cc-enum-traits")
+      args.add("--no-cc-enum-traits")
     ctx.actions.run(
         executable = emboss_cc_compiler,
         arguments = [args],
         inputs = emboss_info.direct_ir,
         outputs = headers,
-        mnemonic = "EmbossCc",
     )
     runtime_cc_info = ctx.attr._emboss_cc_runtime[CcInfo]
     transitive_headers = depset(
         direct = headers,
         transitive = [
-            dep[EmbossCcHeaderInfo].transitive_headers
-            for dep in ctx.rule.attr.deps
-        ],
+                         dep[EmbossCcHeaderInfo].transitive_headers
+                         for dep in ctx.rule.attr.deps
+                     ],
     )
-    (cc_compilation_context, _cc_compilation_outputs) = cc_common.compile(
+    (cc_compilation_context, cc_compilation_outputs) = cc_common.compile(
         name = ctx.label.name,
         actions = ctx.actions,
         feature_configuration = feature_configuration,
         cc_toolchain = cc_toolchain,
         public_hdrs = headers,
         private_hdrs = transitive_headers.to_list(),
-        compilation_contexts = [runtime_cc_info.compilation_context] + [
-            dep[CcInfo].compilation_context
-            for dep in ctx.rule.attr.deps
-            if CcInfo in dep
-        ],
+        compilation_contexts = [runtime_cc_info.compilation_context],
     )
     return [
         CcInfo(compilation_context = cc_compilation_context),
@@ -232,7 +216,7 @@ _cc_emboss_aspect = aspect(
     required_providers = [EmbossInfo],
     attrs = {
         "_cc_toolchain": attr.label(
-            default = "@rules_cc//cc:current_cc_toolchain",
+            default = "@bazel_tools//tools/cpp:current_cc_toolchain",
         ),
         "_emboss_cc_compiler": attr.label(
             executable = True,
@@ -246,7 +230,7 @@ _cc_emboss_aspect = aspect(
             default = True,
         ),
     },
-    toolchains = use_cc_toolchain(),
+    toolchains = ["@bazel_tools//tools/cpp:toolchain_type"],
 )
 
 def _cc_emboss_library_impl(ctx):

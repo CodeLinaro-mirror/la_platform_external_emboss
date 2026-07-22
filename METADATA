@@ -7,15 +7,15 @@ description: "Emboss is a tool for generating code that reads and writes binary 
 third_party {
   license_type: NOTICE
   last_upgrade_date {
-    year: 2026
-    month: 7
-    day: 20
+    year: 2025
+    month: 10
+    day: 23
   }
   identifier {
     type: "Git"
     value: "https://github.com/google/emboss"
-    version: "b9f89e3572f815eb141782f102fcfa0bba6a034c"
-    closest_version: "v2026.0604.051943"
+    version: "f595908cba6f366746d6834a2e885868d1a836cd"
+    closest_version: "v2025.1003.000719"
     primary_source: true
   }
 }

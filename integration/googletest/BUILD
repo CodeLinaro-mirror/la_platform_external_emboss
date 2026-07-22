@@ -12,13 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-load("@rules_cc//cc:cc_library.bzl", "cc_library")
-load("@rules_cc//cc:cc_test.bzl", "cc_test")
-
-package(
-    default_applicable_licenses = ["//:license"],
-)
-
 cc_library(
     name = "emboss_test_util",
     testonly = 1,
@@ -37,7 +30,6 @@ cc_test(
         "emboss_test_util_test.cc",
     ],
     copts = ["-Wsign-compare"],
-    features = ["-layering_check"],
     deps = [
         ":emboss_test_util",
         "//testdata:complex_structure_emboss",

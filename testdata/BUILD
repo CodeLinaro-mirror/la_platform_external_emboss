@@ -22,7 +22,6 @@ load(
 )
 
 package(
-    default_applicable_licenses = ["//:license"],
     default_visibility = ["//:__subpackages__"],
 )
 
@@ -37,7 +36,10 @@ filegroup(
     ],
 )
 
+
+
 exports_files(glob(["**/*.emb"]))
+
 
 filegroup(
     name = "test_embs",
@@ -145,7 +147,7 @@ emboss_cc_library(
     ],
 )
 
-# This rule is here to test that the Emboss Starlark macro sets eveything up
+# This rule is here to test that the Emboss Skylark macro sets eveything up
 # correctly for the Emboss front end to read generated .embs.
 #
 # TODO(bolms): Should genrules with output_to_bindir = 1 be supported as inputs
@@ -365,12 +367,5 @@ emboss_cc_library(
     name = "complex_offset_emboss",
     srcs = [
         "complex_offset.emb",
-    ],
-)
-
-emboss_cc_library(
-    name = "many_conditionals_emboss",
-    srcs = [
-        "many_conditionals.emb",
     ],
 )

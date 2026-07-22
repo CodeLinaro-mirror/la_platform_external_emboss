@@ -14,39 +14,25 @@
 
 # Emboss C++ code generator.
 
-load("@pip//:requirements.bzl", "requirement")
 load("@rules_python//python:py_binary.bzl", "py_binary")
 load("@rules_python//python:py_library.bzl", "py_library")
-load("@rules_python//python:py_test.bzl", "py_test")
 load(":build_defs.bzl", "cpp_golden_test", "emboss_cc_test")
 
 package(
-    default_applicable_licenses = ["//:license"],
     default_visibility = [
         "//visibility:private",
     ],
+    features = ["-layering_check"],
 )
 
 py_binary(
     name = "emboss_codegen_cpp",
     srcs = ["emboss_codegen_cpp.py"],
+    python_version = "PY3",
     visibility = ["//visibility:public"],
     deps = [
-        ":clang_format_path",
         ":header_generator",
         "//compiler/util:ir_data",
-    ],
-)
-
-# Single seam for locating the clang-format binary. Downstream forks that
-# cannot use the upstream `clang-format` PyPI package can rewrite this
-# target's srcs and deps to point at an alternative source for the binary.
-py_library(
-    name = "clang_format_path",
-    srcs = ["clang_format_path.py"],
-    visibility = ["//visibility:public"],
-    deps = [
-        requirement("clang-format"),
     ],
 )
 
@@ -402,21 +388,7 @@ emboss_cc_test(
     ],
 )
 
-emboss_cc_test(
-    name = "many_conditionals_benchmark",
-    srcs = [
-        "testcode/many_conditionals_benchmark.cc",
-    ],
-    deps = [
-        "//testdata:many_conditionals_emboss",
-        "@com_google_googletest//:gtest_main",
-    ],
-)
-
-# New golden test infrastructure.
-#
-# NOTE: When adding or removing cpp_golden_test(...) rules below, also update
-# the GOLDENS list in scripts/regenerate_goldens.py so the two stay in sync.
+# New golden test infrastructure
 py_library(
     name = "one_golden_test_lib",
     srcs = ["one_golden_test.py"],
@@ -624,10 +596,4 @@ cpp_golden_test(
     name = "imported_genfiles_golden_test",
     emb_file = "//testdata:imported_genfiles.emb",
     golden_file = "//testdata/golden_cpp:imported_genfiles.emb.h",
-)
-
-cpp_golden_test(
-    name = "many_conditionals_golden_test",
-    emb_file = "//testdata:many_conditionals.emb",
-    golden_file = "//testdata/golden_cpp:many_conditionals.emb.h",
 )

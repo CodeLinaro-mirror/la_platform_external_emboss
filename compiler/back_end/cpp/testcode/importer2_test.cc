@@ -14,7 +14,9 @@
 
 // Tests for using types that are imported from imports.
 
-#include <cstdint>
+#include <stdint.h>
+
+#include <vector>
 
 #include "gtest/gtest.h"
 #include "testdata/importer2.emb.h"

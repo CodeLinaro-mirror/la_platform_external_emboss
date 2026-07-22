@@ -14,12 +14,6 @@
 
 # Emboss C++ Runtime.
 
-load("@rules_cc//cc:cc_library.bzl", "cc_library")
-
-package(
-    default_applicable_licenses = ["//:license"],
-)
-
 filegroup(
     name = "raw_headers",
     srcs = [
